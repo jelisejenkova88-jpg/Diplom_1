@@ -13,11 +13,22 @@ def burger():
 
 @pytest.fixture
 def burger_with_ingredients(burger):
-    burger.ingredients = [
-        Ingredient(INGREDIENT_TYPE_SAUCE, 'Соус традиционный галактический', price = 0.0),
-        Ingredient(INGREDIENT_TYPE_SAUCE, 'Соус с шипами Антарианского плоскоходца', price = 0.0),
-        Ingredient(INGREDIENT_TYPE_FILLING, 'Мясо бессмертных моллюсков Protostomia', price = 0.0)
-        ]
+    ingr_1 = Mock()
+    ingr_1.name = 'Соус традиционный галактический'
+    ingr_1.get_type.return_value = INGREDIENT_TYPE_SAUCE
+    ingr_1.get_price.return_value = 15.0
+
+    ingr_2 = Mock()
+    ingr_2.name = 'Соус с шипами Антарианского плоскоходца'
+    ingr_2.get_type.return_value = INGREDIENT_TYPE_SAUCE
+    ingr_2.get_price.return_value = 88.0
+
+    ingr_3 = Mock()
+    ingr_3.name = 'Мясо бессмертных моллюсков Protostomia'
+    ingr_3.get_type.return_value = INGREDIENT_TYPE_FILLING
+    ingr_3.get_price.return_value = 1337.0
+
+    burger.ingredients = [ingr_1, ingr_2, ingr_3]
     return burger
 
 @pytest.fixture

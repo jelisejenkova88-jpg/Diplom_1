@@ -8,16 +8,20 @@ from unittest.mock import Mock
 class TestBurger:
 
     @pytest.mark.parametrize('name', ['Флюоресцентная булочка R2-D2', 'Краторная булка N-200i'])
-    def test_set_buns_success(self, burger, name):
-        bun = Bun(name, price = 0.0)
-        burger.set_buns(bun)
-        assert burger.bun is bun
+    def test_set_buns_success(self, burger, mock_bun, name):
+        mock_bun.get_name.return_value = name
+        burger.set_buns(mock_bun)
+        assert burger.bun is mock_bun
     
     @pytest.mark.parametrize('old_name,new_name', [('Флюоресцентная булочка R2-D2', 'Краторная булка N-200i'), ('Краторная булка N-200i', 'Флюоресцентная булочка R2-D2')])
     def test_set_buns_replaces_correctly_existing_bun(self, burger, old_name, new_name):
-        old_bun = Bun(old_name, price = 0.0)
+        old_bun = Mock()
+        old_bun.get_name.return_value = old_name
+        old_bun.get_price.return_value = 988.0
         burger.set_buns(old_bun)
-        new_bun = Bun(new_name, price = 0.0)
+        new_bun = Mock()
+        new_bun.get_name.return_value = new_name
+        new_bun.get_price.return_value = 988.0
         burger.set_buns(new_bun)
         assert burger.bun is new_bun
     
@@ -41,28 +45,47 @@ class TestBurger:
                 (INGREDIENT_TYPE_FILLING, 'Мини-салат Экзо-Плантаго'),
                 (INGREDIENT_TYPE_FILLING, 'Сыр с астероидной плесенью')])
     def test_add_ingredients_add_one_item_success(self, burger, ingredient_type, name):
-        ingredient = Ingredient(ingredient_type, name, price = 0.0)
-        burger.add_ingredient(ingredient)
-        assert burger.ingredients[-1] is ingredient    
+        mock_ingr = Mock()
+        mock_ingr.get_type.return_value = ingredient_type
+        mock_ingr.get_name.return_value = name
+        mock_ingr.get_price.return_value = 0.0
+        burger.add_ingredient(mock_ingr)
+        assert burger.ingredients[-1] is mock_ingr    
         
     def test_add_ingredient_add_mupltiple_items_in_order_success(self, burger):
-        ingr_1 = Ingredient(INGREDIENT_TYPE_SAUCE, 'Соус Spicy-X', price = 0.0)
-        ingr_2 = Ingredient(INGREDIENT_TYPE_FILLING, 'Филе Люминесцентного тетраодонтимформа', price = 0.0)
-        ingr_3 = Ingredient(INGREDIENT_TYPE_FILLING, 'Мини-салат Экзо-Плантаго', price = 0.0)
+        ingr_1 = Mock()
+        ingr_1.get_type.return_value = INGREDIENT_TYPE_SAUCE
+        ingr_1.get_name.return_value = 'Соус Spicy-X'
+        ingr_1.get_price.return_value = 0.0
+        ingr_2 = Mock()
+        ingr_2.get_type.return_value = INGREDIENT_TYPE_FILLING
+        ingr_2.get_name.return_value = 'Филе Люминесцентного тетраодонтимформа'
+        ingr_2.get_price.return_value = 0.0
+        ingr_3 = Mock()
+        ingr_3.get_type.return_value = INGREDIENT_TYPE_FILLING
+        ingr_3.get_name.return_value = 'Мини-салат Экзо-Плантаго'
+        ingr_3.get_price.return_value = 0.0
+       
         burger.add_ingredient(ingr_1) 
         burger.add_ingredient(ingr_2)  
         burger.add_ingredient(ingr_3)    
         assert burger.ingredients == [ingr_1, ingr_2, ingr_3]                  
         
     def test_add_ingredient_add_duplicate_success(self, burger):
-        ingredient = Ingredient(INGREDIENT_TYPE_SAUCE, 'Соус Spicy-X', price = 0.0)
-        burger.add_ingredient(ingredient) 
-        burger.add_ingredient(ingredient) 
-        assert burger.ingredients == [ingredient, ingredient]
+        ingr = Mock()
+        ingr.get_type.return_value = INGREDIENT_TYPE_SAUCE
+        ingr.get_name. return_value = 'Соус Spicy-X'
+        ingr.get_price.return_value = 0.0 
+        burger.add_ingredient(ingr) 
+        burger.add_ingredient(ingr) 
+        assert burger.ingredients == [ingr, ingr]
         
     def test_add_ingredient_list_is_initially_empty(self, burger):
-        ingredient = Ingredient(INGREDIENT_TYPE_SAUCE, 'Соус Spicy-X', price = 0.0)
-        burger.add_ingredient(ingredient)
+        ingr = Mock()
+        ingr.get_type.return_value = INGREDIENT_TYPE_SAUCE
+        ingr.get_name. return_value = 'Соус Spicy-X'
+        ingr.get_price.return_value = 0.0 
+        burger.add_ingredient(ingr)
         assert len(burger.ingredients) == 1
         
     @pytest.mark.parametrize('wrong_value', ['сыр', 123, ['ингредиент'], {'name':'соус'}, None])
@@ -76,7 +99,10 @@ class TestBurger:
             assert len(burger.ingredients) == 2
     
     def test_remove_ingredient_only_item_leaves_empty_list(self, burger):
-        ingr = Ingredient(INGREDIENT_TYPE_FILLING, 'Говяжий метеорит (отбивная)', price = 0.0)
+        ingr = Mock()
+        ingr.name = "Говяжий метеорит (отбивная)"
+        ingr.get_price.return_value = 0.0
+        ingr.get_type.return_value = INGREDIENT_TYPE_FILLING
         burger.add_ingredient(ingr)
         burger.remove_ingredient(0)
         assert burger.ingredients == []
