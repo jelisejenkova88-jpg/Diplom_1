@@ -1,8 +1,6 @@
 import pytest
 from praktikum.burger import Burger
-from praktikum.bun import Bun
 from praktikum.ingredient_types import INGREDIENT_TYPE_FILLING, INGREDIENT_TYPE_SAUCE
-from praktikum.ingredient import Ingredient
 from unittest.mock import Mock
 
 
